@@ -2,6 +2,8 @@ package org.misis.tp.lab3.game;
 
 import org.misis.tp.lab3.camp.Merchant;
 import org.misis.tp.lab3.combat.Outcome;
+import org.misis.tp.lab3.core.HeroAlreadyExistsException;
+import org.misis.tp.lab3.core.HeroNotFoundException;
 import org.misis.tp.lab3.event.GameEvent;
 import org.misis.tp.lab3.event.GameEventPublisher;
 import org.misis.tp.lab3.event.GameEventType;
@@ -81,12 +83,12 @@ public class GameFacade {
 
     public Hero getHero(String name) {
         return repository.findByName(name)
-                .orElseThrow(() -> new IllegalArgumentException("Героя с именем " + name + " нет"));
+                .orElseThrow(() -> new HeroNotFoundException(name));
     }
 
     public Hero createHero(String name, String code) {
         if (repository.findByName(name).isPresent()) {
-            throw new IllegalArgumentException("Герой с именем " + name + " уже есть");
+            throw new HeroAlreadyExistsException(name);
         }
         HeroClass heroClass = HeroClass.byCode(code);
         Hero hero = new Hero.Builder()

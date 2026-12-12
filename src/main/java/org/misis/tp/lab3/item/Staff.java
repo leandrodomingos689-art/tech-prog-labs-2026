@@ -19,8 +19,8 @@ public class Staff extends Weapon {
     @Override
     public Item copy() { return new Staff(this); }
 
-    private int getMinDamage() { return (int) Math.round(getDamage() * (1 - scatter)); }
-    private int getMaxDamage() { return (int) Math.round(getDamage() * (1 + scatter)); }
+    public int getMinDamage() { return (int) Math.round(getDamage() * (1 - scatter)); }
+    public int getMaxDamage() { return (int) Math.round(getDamage() * (1 + scatter)); }
 
     @Override
     public Hit rollDamage() {

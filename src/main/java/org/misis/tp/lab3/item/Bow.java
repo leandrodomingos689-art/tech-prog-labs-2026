@@ -32,4 +32,8 @@ public class Bow extends Weapon {
     public String getDescription() {
         return "урон " + getDamage() + ", шанс крита " + Math.round(criticalChance * 100) + "%";
     }
+    public double getCriticalChance() {
+        return criticalChance;
+    }
+
 }
