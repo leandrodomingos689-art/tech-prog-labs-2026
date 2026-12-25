@@ -18,6 +18,7 @@ import org.misis.tp.lab3.progress.AchievementTracker;
 import org.misis.tp.lab3.progress.ExpeditionJournal;
 import org.misis.tp.lab3.storage.CachingHeroRepository;
 import org.misis.tp.lab3.storage.FileHeroRepository;
+import org.misis.tp.lab3.storage.HeroRepository;
 import org.misis.tp.lab3.tactic.AggressiveTactic;
 import org.misis.tp.lab3.tactic.BalancedTactic;
 import org.misis.tp.lab3.tactic.CautiousTactic;
@@ -27,36 +28,47 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class GameFacade {
-    private final ItemCatalog catalog = DefaultCatalog.create();
-    private final LocationRegistry registry = new LocationRegistry(List.of(
-            new Forest(catalog),
-            new HauntedManor(catalog),
-            new Crypt(catalog),
-            new DragonLair(catalog)
-    ));
+    private final ItemCatalog catalog;
+    private final HeroRepository repository;
+    private final LocationRegistry registry;
     private final List<Tactic> tactics = List.of(
             new BalancedTactic(),
             new AggressiveTactic(),
             new CautiousTactic()
     );
-    private final Merchant merchant = new Merchant(catalog, List.of(
-            DefaultCatalog.IRON_SWORD,
-            DefaultCatalog.ELVEN_BOW,
-            DefaultCatalog.EMBER_STAFF,
-            DefaultCatalog.CHAINMAIL,
-            DefaultCatalog.PLATE_ARMOR
-    ));
-    private final CachingHeroRepository repository;
+    private final Merchant merchant;
     private final GameEventPublisher events = new GameEventPublisher();
     private final ExpeditionJournal journal = new ExpeditionJournal();
 
-    public GameFacade(Path saveFile) {
-        this.repository = new CachingHeroRepository(new FileHeroRepository(saveFile, catalog));
+    public GameFacade(ItemCatalog catalog, HeroRepository repository) {
+        this.catalog = catalog;
+        this.repository = repository;
+        this.registry = new LocationRegistry(List.of(
+                new Forest(catalog),
+                new HauntedManor(catalog),
+                new Crypt(catalog),
+                new DragonLair(catalog)
+        ));
+        this.merchant = new Merchant(catalog, List.of(
+                DefaultCatalog.IRON_SWORD,
+                DefaultCatalog.ELVEN_BOW,
+                DefaultCatalog.EMBER_STAFF,
+                DefaultCatalog.CHAINMAIL,
+                DefaultCatalog.PLATE_ARMOR
+        ));
         AchievementTracker achievements = new AchievementTracker();
         events.subscribe(GameEventType.VICTORY, achievements);
         events.subscribe(GameEventType.LEVEL_UP, achievements);
         events.subscribe(GameEventType.VICTORY, journal);
         events.subscribe(GameEventType.DEFEAT, journal);
+    }
+
+    public GameFacade(Path saveFile) {
+        this(DefaultCatalog.create(), saveFile);
+    }
+
+    private GameFacade(ItemCatalog catalog, Path saveFile) {
+        this(catalog, new CachingHeroRepository(new FileHeroRepository(saveFile, catalog)));
     }
 
     public HeroClass[] getHeroClasses() { return HeroClass.values(); }

@@ -1,0 +1,13 @@
+[
+{
+  "name": "Merlin",
+  "heroClass": "mage",
+  "level": 1,
+  "experience": 0,
+  "gold": 50,
+  "weapon": {"code": "apprentice-staff", "enchantments": []},
+  "armor": {"code": "linen-robe", "enchantments": []},
+  "inventory": [],
+  "achievements": []
+}
+]
